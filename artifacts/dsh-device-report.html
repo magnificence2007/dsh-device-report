@@ -44,10 +44,79 @@
 </table>
 <blockquote>
 <p><strong>说明</strong>
-状态来自实施记录。两台已部署设备均未实测模型对话。</p>
+状态来自既有实施记录。下表按验收环节列出证据和待办。</p>
 </blockquote>
+<h2 id="acceptance-matrix">分项验收</h2>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>本机 HTTP</th>
+<th>浏览器界面</th>
+<th>模型对话</th>
+<th>拔线独立运行</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#m1-acceptance">Lemon Read M1</a></td>
+<td>HTTP 200</td>
+<td>Firefox 显示「开始使用」「添加 API Key」</td>
+<td>未实测</td>
+<td>待复测，无拔线验收记录</td>
+</tr>
+<tr>
+<td><a href="#honor-acceptance">荣耀 6X</a></td>
+<td>HTTP 200</td>
+<td>Firefox 提示需要认证，界面验收待完成</td>
+<td>未实测</td>
+<td>待复测，无拔线验收记录</td>
+</tr>
+<tr>
+<td><a href="#redmi-acceptance">Redmi Note 2</a></td>
+<td>访问链接跳转后 HTTP 200</td>
+<td>Firefox 显示预览版说明，窄屏有元素重叠</td>
+<td>未实测</td>
+<td>未通过，USB 断开后服务停止</td>
+</tr>
+<tr>
+<td><a href="#xiaomi-15-ultra">小米 15 Ultra</a></td>
+<td>只做兼容性检查</td>
+<td>未实测</td>
+<td>未实测</td>
+<td>未实测</td>
+</tr>
+</tbody>
+</table>
 <h2 id="reading">阅读入口</h2>
 <p><a href="#devices">全部设备</a> · <a href="#troubleshooting">故障排查</a> · <a href="#handoff">验收交接</a> · <a href="#top">单文件 HTML</a></p>
+<h2 id="open-source">开源借鉴</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>在本项目中的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://gohugo.io/">Hugo</a> 与 <a href="https://oink.pgsty.com/">OINK</a></td>
+<td>从 Markdown 构建静态站，复用 OINK 的数据驱动首页、文档导航和本地搜索。</td>
+</tr>
+<tr>
+<td><a href="https://termux.dev/">Termux</a></td>
+<td>提供 Android 本地命令行环境，用来启动和管理 Harness。</td>
+</tr>
+<tr>
+<td><a href="https://proot-me.github.io/">PRoot</a></td>
+<td>在无需 root 的情况下运行 Alpine 用户空间。</td>
+</tr>
+<tr>
+<td><a href="https://www.alpinelinux.org/">Alpine Linux</a></td>
+<td>提供运行 Node.js 和 Harness 原生依赖所需的 Linux 用户空间。</td>
+</tr>
+</tbody>
+</table>
 <a href="#top">回到目录</a></article><article id="devices"><h2>设备记录</h2><h2 id="deployed">已部署设备</h2>
 <ul>
 <li>
