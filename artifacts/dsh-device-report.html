@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>移动设备 DSH 实施报告</title><style>/* Site-specific styles and the standalone report stylesheet. */
+.td-landing-hero h1 { text-wrap: balance; }
+.td-landing-section .td-landing-card { border-radius: 1rem; }
+.report-offline { color-scheme: light dark; background: Canvas; color: CanvasText; font: 1rem/1.75 system-ui, sans-serif; margin: 0 auto; padding: 2.5rem 1.4rem; max-width: 56rem; }
+.report-offline h1 { font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.25; }
+.report-offline article { margin-block: 2.5rem; padding-top: 1rem; border-top: 1px solid GrayText; }
+.report-offline a { color: LinkText; text-underline-offset: .15em; }
+.report-offline table { display: block; overflow-x: auto; border-collapse: collapse; }
+.report-offline th, .report-offline td { border: 1px solid GrayText; padding: .4rem .75rem; text-align: start; }
+.report-offline code { overflow-wrap: anywhere; }
+.report-offline blockquote { border-inline-start: .2rem solid GrayText; margin-inline: 0; padding-inline: 1rem; }
+
+</style></head><body class="report-offline"><main id="top"><h1>移动设备 DSH 实施报告</h1><nav aria-label="报告目录"><ul><li><a href="#overview">实施文档</a></li><li><a href="#devices">设备记录</a></li><li><a href="#m1">Lemon Read M1</a></li><li><a href="#honor">荣耀 6X</a></li><li><a href="#redmi">Redmi Note 2</a></li><li><a href="#compatibility">其他设备检查</a></li><li><a href="#troubleshooting">故障排查</a></li><li><a href="#handoff">验收交接</a></li></ul></nav><article id="overview"><h2>实施文档</h2><h2 id="status">设备状态总览</h2>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>系统与应用架构</th>
+<th>最后记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#m1">Lemon Read M1</a></td>
+<td>Android 8.1 · ARMv7</td>
+<td>本机服务与 Firefox「开始使用」界面已验证</td>
+</tr>
+<tr>
+<td><a href="#honor">荣耀 6X</a></td>
+<td>Android 8.0 · ARM64</td>
+<td>本机 HTTP 200，Firefox 网页登录待完成</td>
+</tr>
+<tr>
+<td><a href="#xiaomi-15-ultra">小米 15 Ultra</a></td>
+<td>Android 17 · ARM64</td>
+<td>已做 DSH Go 兼容性检查</td>
+</tr>
+<tr>
+<td><a href="#redmi">Redmi Note 2</a></td>
+<td>Android 5.0.2 · ARM64</td>
+<td>已验证 Firefox 渲染，USB 断开后服务停止</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>说明</strong>
+状态来自实施记录。两台已部署设备均未实测模型对话。</p>
+</blockquote>
+<h2 id="reading">阅读入口</h2>
+<p><a href="#devices">全部设备</a> · <a href="#troubleshooting">故障排查</a> · <a href="#handoff">验收交接</a> · <a href="#top">单文件 HTML</a></p>
+<a href="#top">回到目录</a></article><article id="devices"><h2>设备记录</h2><h2 id="deployed">已部署设备</h2>
+<ul>
+<li>
+<p><a href="#m1">Lemon Read M1</a> · 32 位 Alpine 与原生模块适配。</p>
+</li>
+<li>
+<p><a href="#honor">荣耀 6X</a> · 64 位 Alpine 与 Firefox 登录待办。</p>
+</li>
+<li>
+<p><a href="#redmi">Redmi Note 2</a> · Android 5.0.2 离线部署，断线常驻待验收。</p>
+</li>
+</ul>
+<h2 id="identified">识别和兼容性检查</h2>
+<p><a href="#compatibility">小米 15 Ultra</a> · 记录实测范围与未验证项目。</p>
+<p><a href="#overview">返回总览</a> · <a href="#troubleshooting">按故障排查</a></p>
+<a href="#top">回到目录</a></article><article id="m1"><h2>Lemon Read M1</h2><h2 id="m1-environment">环境与结果</h2>
+<p>型号 <code>Likebook-S61P</code>，Android 8.1（API 27），Linux 4.4.138。系统只提供 32 位 ARM 应用 ABI，识别到约 947 MiB 内存。DSH 使用 <code>0.2.2-rc.5</code>。</p>
+<h2 id="m1-fixes">问题与修复</h2>
+<ul>
+<li><strong>安装架构</strong>。常见 ARM64 APK 无法用于这台设备。改用 ARMv7 Termux、Alpine 3.23.8 和 Node.js 24.24.0。</li>
+<li><strong>安装内存</strong>。设备端 npm 并行解包时可用内存降到约 20 MiB，终止了卡住的任务。电脑预取依赖，通过 USB 导入，再用 Termux 逐包核对并解包，最终校验并导入 663 个包。</li>
+<li><strong>文件持久化</strong>。Android 拒绝创建硬链接。启用 PRoot <code>--link2symlink</code>，并实测删除源链接后仍可读到目标内容。</li>
+<li><strong>原生依赖</strong>。源码重编译 <code>node-pty</code>。Koffi 3.5.0 加上 ARM 汇编函数的符号类型后，通过 <code>getpid()</code> 调用。使用 Node 已暴露的五个内部模块入口，替代 Harness 启动代码里缺少 ARM32 构建的加载模块。图片依赖使用匹配版本的 WebAssembly 构建，单像素 PNG 测试通过。</li>
+</ul>
+<h2 id="m1-acceptance">验收</h2>
+<p>Harness 在设备回环地址返回 HTTP 200。通过一次性回环页面在 Firefox 内打开登录链接，最终显示「开始使用」「添加 API Key」。从 Alpine 请求 DeepSeek API 收到未认证的 HTTP 401，验证了联网路径。账号登录和模型对话未实测。</p>
+<p><a href="#devices">设备目录</a> · <a href="#honor">荣耀 6X</a> · <a href="#browser-auth">网页登录排查</a> · <a href="#launch-paths">启动脚本</a></p>
+<a href="#top">回到目录</a></article><article id="honor"><h2>荣耀 6X</h2><h2 id="honor-environment">环境与结果</h2>
+<p>型号 <code>BLN-AL10</code>，Android 8.0（API 26），EMUI 8.0，ARM64，内核 4.4.23+。使用 ARM64 Termux、PRoot、Alpine 3.23.8、Node.js 24.24.0 和 DSH <code>0.2.2-rc.5</code>。</p>
+<h2 id="honor-fixes">问题与修复</h2>
+<ul>
+<li><strong>USB 安装</strong>。首次收到 <code>INSTALL_FAILED_ABORTED: User rejected permissions</code>。用户在手机确认后，以 <code>adb install --no-streaming</code> 完成 Termux 安装。</li>
+<li><strong>网络与进程环境</strong>。ADB 的 <code>run-as com.termux</code> 可读写私有文件，但缺少 <code>inet</code> 组。切到真实 Termux 会话并在启动 PRoot 前取消 <code>LD_PRELOAD</code>。临时经 USB 拉取 Alpine 签名软件包，npm 依赖从已导入缓存离线安装。</li>
+<li><strong>原生模块</strong>。Koffi 3.1.1 崩溃，换用 3.5.0 ARM64 musl 构建，通过实际原生调用。预构建 <code>node-pty</code> 创建终端时崩溃，源码重编译后执行 shell 得到 <code>pty-ok</code>。Sharp 和官方 ARM64 内部模块加载器均通过加载测试。</li>
+</ul>
+<h2 id="honor-acceptance">验收与待办</h2>
+<blockquote>
+<p><strong>待核对</strong>
+本机服务返回 HTTP 200，HTML 标题正确。Firefox 实际显示 <code>dsh web authentication required</code>。重新尝试登录期间手机锁屏，界面验收未完成。</p>
+</blockquote>
+<p><a href="#devices">设备目录</a> · <a href="#m1">M1 实施记录</a> · <a href="#browser-auth">网页登录排查</a> · <a href="#honor-next">继续验收</a></p>
+<a href="#top">回到目录</a></article><article id="redmi"><h2>Redmi Note 2</h2><h2 id="redmi-environment">环境与结果</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实施记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备</td>
+<td>小米 Redmi Note 2，代号 <code>hermes</code></td>
+</tr>
+<tr>
+<td>系统</td>
+<td>Android 5.0.2（API 21），MIUI 9.5.2.0，Linux 3.10.61，无 root</td>
+</tr>
+<tr>
+<td>应用 ABI</td>
+<td><code>arm64-v8a</code>、<code>armeabi-v7a</code>、<code>armeabi</code></td>
+</tr>
+<tr>
+<td>资源</td>
+<td>约 1.83 GiB 内存，记录中 <code>/data</code> 余约 1.1 GB</td>
+</tr>
+<tr>
+<td>运行栈</td>
+<td>Termux 0.119.0-beta.3（<code>apt-android-5</code>）、PRoot 5.1.107-23（<code>termux-main-21</code>）、Alpine 3.23.8 aarch64、Node.js 24.24.0、npm 11.11.0、DSH 0.2.2-rc.5</td>
+</tr>
+</tbody>
+</table>
+<p>记录覆盖 2026-12-12 至 2026-12-14，由另一位 agent 根据 ADB、日志及截图整理。本页沿用该轮证据。</p>
+<h2 id="redmi-install">安装和兼容处理</h2>
+<ol>
+<li>Termux 0.118.3 的 ARM64 APK 在 Android 5.0.2 上报解析失败。改用 <code>apt-android-5</code> 变体，核对 v1 签名条目和 minSdk 21。MIUI 拒绝直接 ADB 安装，用户通过系统安装器确认后成功。</li>
+<li>新 PRoot 构建报 <code>empty/missing DT_HASH</code>。旧动态链接器需要 SysV <code>.hash</code>，于是换用 <code>termux-main-21</code> 提供的 PRoot、libtalloc 和 libandroid-shmem，并核对 ELF 哈希段。Termux 侧还需设置库搜索路径。</li>
+<li>因系统 Wi-Fi 设置页白屏、校园网认证重定向以及设备时钟错误导致 TLS 校验失败，改为电脑下载后经 USB 离线导入。运行时 36 个 Alpine 软件包按文件大小核对，原记录的本地安装用了 <code>--allow-untrusted</code>，这一步没有验证 APK 包签名。</li>
+<li>PC 端准备 ARM64 musl 的 npm 依赖树。Windows 打包过慢，改为直接 <code>adb push</code> 目录，再由 Termux 用 <code>cp -a</code> 落盘。全量传输约 933.8 MB、用时 12 分 51 秒，设备复核同为 93,638 个文件。</li>
+<li>Koffi 3.1.1 加载崩溃，替换为 3.5.0 ARM64 musl 构建。预编译 node-pty 创建终端时崩溃，使用离线工具链重编译后，测试 shell 输出 <code>pty-ok</code> 并返回预设退出码 7。Sharp 的 ARM64 musl 构建可加载。设备时钟曾导致构建文件时间戳处于未来，编译前修正了相关时间戳。</li>
+</ol>
+<h2 id="redmi-browser">启动与浏览器</h2>
+<p>非交互 ADB 会话的 stdin 提前结束时，DSH 会以退出码 0 静默关闭。实施中用持续输入管道保活，冷启动约 90–100 秒，然后监听设备回环地址 <code>127.0.0.1:3080</code>。</p>
+<p>自带 Chromium 57 显示白页。Firefox 143.0.4 ARM64 通过 MIUI 安装器安装成功，使用其接收 VIEW Intent 的入口打开链接。原实施记录通过 Cookie 探针确认，Firefox 在这条外部导航的重定向链里没有回传 Strict Cookie；该设备经本地 SameSite 兼容改动后打开了页面。这是该机的历史改动，荣耀 6X 尚未验证同一处理。</p>
+<h2 id="redmi-acceptance">验收与待办</h2>
+<table>
+<thead>
+<tr>
+<th>验收项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI</td>
+<td><code>dsh --version</code> 返回 <code>0.2.2-rc.5</code></td>
+</tr>
+<tr>
+<td>本机 HTTP</td>
+<td>裸地址 401，当前访问链接 303 跳转后 200，标题为 DeepSeek Harness</td>
+</tr>
+<tr>
+<td>手机界面</td>
+<td>Firefox 显示「预览版说明」，窄屏下仍有元素重叠</td>
+</tr>
+<tr>
+<td>账号登录、模型对话、Harness 工具调用</td>
+<td>未实测</td>
+</tr>
+<tr>
+<td>拔掉 USB 后独立运行</td>
+<td>未通过验收。原记录中 USB 掉线后服务停止，原因尚未证实</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>待核对</strong>
+根因仍待复测。改进版启动脚本保存在电脑上，尚未推送到设备。下一步是恢复连接并验证脱离 ADB 会话后仍可访问本机网页，然后完成窄屏、账号与模型测试。</p>
+</blockquote>
+<h2 id="redmi-files">可复用文件</h2>
+<p>在原实施工作区中，<code>termux-dl/dshstart</code> 是未推送的改进版；同目录下的 <code>dshurl</code>、<code>dsh-web-run</code> 可供参考。<code>apk-dl/resolve.py</code> 和 <code>apk-dl/packages.json</code> 是离线解析脚本及运行时清单。原始交接文件为 <code>Redmi_Note_2_DSH_Implementation_Report.md</code>。</p>
+<p>设备上的旧版启动脚本记录为 <code>/data/data/com.termux/files/usr/bin/dshstart</code>，同目录有 <code>dshurl</code>；Alpine 根目录为 <code>/data/data/com.termux/files/home/dsh-alpine</code>。这些设备路径本次未重新核对。</p>
+<p><a href="#devices">设备目录</a> · <a href="#transport">故障排查</a> · <a href="#redmi-next">验收交接</a></p>
+<a href="#top">回到目录</a></article><article id="compatibility"><h2>其他设备检查</h2><h2 id="xiaomi-15-ultra">小米 15 Ultra</h2>
+<p>ADB 读取到 <code>25019PNF3C</code>、代号 <code>xuanyuan</code>、Android 17（API 37）、澎湃 OS 4.0、<code>arm64-v8a</code> 与约 95 GiB 可用数据空间。符合当时核对的 DSH Go 安装条件。只做兼容性检查，未安装或验证引擎。</p>
+<h2 id="redmi-note-2">Redmi Note 2</h2>
+<p>实施记录已补入 <a href="#redmi">Redmi Note 2 设备报告</a>。</p>
+<p><a href="#devices">设备目录</a> · <a href="#deployment">通用实施顺序</a></p>
+<a href="#top">回到目录</a></article><article id="troubleshooting"><h2>故障排查</h2><h2 id="deployment">部署顺序</h2>
+<ol>
+<li>用 <code>adb devices -l</code> 确认目标和授权状态。读取 Android API、<code>ro.product.cpu.abilist</code>、内存与空间。</li>
+<li>选择同架构的 Termux 和 Alpine。固定版本并核对下载校验值，再安装 PRoot、Node.js 与 Harness。</li>
+<li>优先测试 CLI 和原生模块，再启动只监听 <code>127.0.0.1:3080</code> 的 Web 服务。</li>
+<li>核验完整登录链接的 HTTP 响应、真机浏览器和模型配置入口。</li>
+</ol>
+<h2 id="transport">USB、网络与文件系统</h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 列出 MTP，ADB 列表为空</td>
+<td>解锁、确认 USB 调试与授权，检查实际调试接口</td>
+</tr>
+<tr>
+<td>ADB 安装被系统拒绝</td>
+<td>在手机确认系统弹窗，荣耀 6X 使用非流式安装后成功</td>
+</tr>
+<tr>
+<td>Alpine DNS 或回环连接失败</td>
+<td>区分 DNS 无响应与辅助进程缺少 <code>inet</code>，在 Termux 本身执行网络操作</td>
+</tr>
+<tr>
+<td>PRoot 无法执行 Alpine 的 <code>env</code></td>
+<td>核对架构和链接器。荣耀 6X 实测取消 <code>LD_PRELOAD</code> 后恢复</td>
+</tr>
+<tr>
+<td><code>link()</code> 返回 Permission denied</td>
+<td>在真实数据目录测试 PRoot 的硬链接兼容选项</td>
+</tr>
+</tbody>
+</table>
+<h2 id="android-5">Android 5.0.2 的离线部署与断线</h2>
+<p>Redmi Note 2 实测遇到 APK v1 签名、旧链接器 <code>DT_HASH</code>、设备时钟与网络认证问题。它采用 Android 5 版 Termux、旧 API 构建的 PRoot 和电脑预取依赖。见<a href="#redmi-install">该机安装记录</a>。</p>
+<p>若启动后日志为空且进程以 0 退出，可检查 stdin 是否提前关闭。浏览器曾成功渲染仍需另验拔线常驻，见 <a href="#redmi-next">Redmi Note 2 交接</a>。</p>
+<h2 id="browser-auth">浏览器只显示英文</h2>
+<p>看到 <code>dsh web authentication required</code> 时，浏览器已经连到服务。先确认进程还在，复制终端当前打印的<strong>完整链接</strong>，在 Firefox 地址栏内打开。直接打开裸地址缺少首次登录信息。</p>
+<p>如果再次落到 401，可测试随机路径、短时存在的本机回环页，让用户在浏览器内点击登录链接。关闭临时通道后再验证正常入口。M1 实测成功，荣耀 6X 尚未验证。</p>
+<p><a href="#overview">返回总览</a> · <a href="#m1">M1 实测</a> · <a href="#honor-next">荣耀交接</a></p>
+<a href="#top">回到目录</a></article><article id="handoff"><h2>验收交接</h2><h2 id="launch-paths">启动与可复用路径</h2>
+<p>M1 和荣耀 6X 可在 Termux 运行 <code>dshbook</code>，再用浏览器打开终端打印的完整地址。先检查是否已有进程。</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>Termux 私有路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lemon Read M1</td>
+<td>启动脚本 <code>/data/data/com.termux/files/usr/bin/dsh-book</code>，别名 <code>dshbook</code>；Alpine 根目录 <code>/data/data/com.termux/files/home/dsh-alpine-323</code></td>
+</tr>
+<tr>
+<td>荣耀 6X</td>
+<td>启动脚本 <code>/data/data/com.termux/files/usr/bin/dshbook</code>；<code>dshstart</code> 将输出写入 Termux 的 <code>~/dsh-web.log</code>；Alpine 根目录 <code>/data/data/com.termux/files/home/dsh-alpine</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="honor-next">荣耀 6X 下一步</h2>
+<ul>
+<li>确认 ADB、手机解锁和亮屏，核对现有 Harness 进程和当前终端链接。</li>
+<li>在 Firefox 完成网页登录，验收到「开始使用」或「添加 API Key」。</li>
+<li>用户自行完成 DeepSeek 账号登录或 API Key 配置，再发送测试消息。记录纯文本对话与工具调用各自的结果。</li>
+</ul>
+<blockquote>
+<p><strong>重要</strong>
+完整启动链接带有登录 token。交接时只记录结果和错误文字。账号凭据由用户在设备本地填写。</p>
+</blockquote>
+<h2 id="redmi-next">Redmi Note 2 下一步</h2>
+<p>恢复 ADB 后核对旧版 <code>dshstart</code> 和仍未推送的电脑端改进版。保存旧版，再用明确的验收条件测试：结束 ADB 会话并拔线后，设备本机浏览器仍能访问 Harness。随后处理窄屏重叠，验证登录、模型对话与工具调用。见<a href="#redmi-acceptance">实测结果与文件位置</a>。</p>
+<h2 id="offline-report">单文件报告</h2>
+<p><a href="#top">打开或保存离线 HTML</a>。离线报告包含各设备和排查章节，可用目录在文件内跳转。</p>
+<p><a href="#overview">返回总览</a> · <a href="#honor">荣耀实施详情</a> · <a href="#troubleshooting">故障排查</a></p>
+<a href="#top">回到目录</a></article></main></body></html>

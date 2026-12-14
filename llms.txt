@@ -1,0 +1,21 @@
+# 移动设备 DSH 实施报告
+
+> Android 设备本机部署 DeepSeek Harness 的记录。
+
+## Site index
+
+- [Home page](https://magnificence2007.github.io/dsh-device-report/index.md)
+- [实施文档](https://magnificence2007.github.io/dsh-device-report/docs/index.md): 设备对比、实施故障与验收结果。
+- [设备记录](https://magnificence2007.github.io/dsh-device-report/docs/devices/index.md): 按设备查看架构、实施过程和验证边界。
+- [故障排查](https://magnificence2007.github.io/dsh-device-report/docs/troubleshooting/index.md): 从 ADB 连接、原生依赖到 Firefox 登录逐层定位。
+- [验收交接](https://magnificence2007.github.io/dsh-device-report/docs/handoff/index.md): 定位现有进程、启动脚本、报告下载和下一步验收。
+
+## Documentation index
+
+- [设备记录](https://magnificence2007.github.io/dsh-device-report/docs/devices/index.md): 按设备查看架构、实施过程和验证边界。
+  - [Lemon Read M1](https://magnificence2007.github.io/dsh-device-report/docs/devices/lemon-read-m1/index.md): Boyue 电子书的 ARMv7 部署、兼容修复与实测结果。
+  - [荣耀 6X](https://magnificence2007.github.io/dsh-device-report/docs/devices/honor-6x/index.md): ARM64 部署结果、EMUI 权限现象与浏览器待办。
+  - [Redmi Note 2](https://magnificence2007.github.io/dsh-device-report/docs/devices/redmi-note-2/index.md): Android 5.0.2 上的离线部署、旧内核兼容、Firefox 验收与断线待办。
+  - [其他设备检查](https://magnificence2007.github.io/dsh-device-report/docs/devices/compatibility/index.md): 记录小米 15 Ultra 的兼容性检查及 Redmi Note 2 的新报告入口。
+- [故障排查](https://magnificence2007.github.io/dsh-device-report/docs/troubleshooting/index.md): 从 ADB 连接、原生依赖到 Firefox 登录逐层定位。
+- [验收交接](https://magnificence2007.github.io/dsh-device-report/docs/handoff/index.md): 定位现有进程、启动脚本、报告下载和下一步验收。
